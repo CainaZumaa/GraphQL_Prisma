@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Filme {
+  id        String   @id @default(cuid())
+  titulo    String
+  ano       Int
+  descricao String?
+  criadoEm  DateTime @default(now())
+  
+  // Relacionamento many-to-many com Ator
+  atores FilmeAtor[]
+  
+  // Relacionamento many-to-many com Genero  
+  generos FilmeGenero[]
+  
+  @@map("filmes")
+}
+
+model Ator {
+  id           String   @id @default(cuid())
+  nome         String
+  dataNascimento String
+  nacionalidade String?
+  criadoEm     DateTime @default(now())
+  
+  // Relacionamento many-to-many com Filme
+  filmes FilmeAtor[]
+  
+  @@map("atores")
+}
+
+model Genero {
+  id        String   @id @default(cuid())
+  nome      String   @unique
+  descricao String?
+  criadoEm  DateTime @default(now())
+  
+  // Relacionamento many-to-many com Filme
+  filmes FilmeGenero[]
+  
+  @@map("generos")
+}
+
+// Tabela de junção para Filme-Ator
+model FilmeAtor {
+  filme   Filme  @relation(fields: [filmeId], references: [id], onDelete: Cascade)
+  filmeId String
+  ator    Ator   @relation(fields: [atorId], references: [id], onDelete: Cascade)
+  atorId  String
+  
+  @@id([filmeId, atorId])
+  @@map("filme_ator")
+}
+
+// Tabela de junção para Filme-Genero
+model FilmeGenero {
+  filme    Filme  @relation(fields: [filmeId], references: [id], onDelete: Cascade)
+  filmeId  String
+  genero   Genero @relation(fields: [generoId], references: [id], onDelete: Cascade)
+  generoId String
+  
+  @@id([filmeId, generoId])
+  @@map("filme_genero")
+}
